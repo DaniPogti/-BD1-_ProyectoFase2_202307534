@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver_db1
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=portillo # contraseña
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - ./init.sql:/init.sql
+    # Este comando inicia SQL Server y luego ejecuta el script init.sql automáticamente
+    command: /bin/bash -c "/opt/mssql/bin/sqlservr & sleep 20 && /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'portillo' -C -i /init.sql && wait"
