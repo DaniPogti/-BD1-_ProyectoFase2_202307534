@@ -6,11 +6,19 @@ services:
     container_name: sqlserver_db1
     environment:
       - ACCEPT_EULA=Y
-      - SA_PASSWORD=portillo # contraseña
+      - SA_PASSWORD=Portillo2026*
       - MSSQL_PID=Developer
     ports:
       - "1433:1433"
     volumes:
       - ./init.sql:/init.sql
-    # Este comando inicia SQL Server y luego ejecuta el script init.sql automáticamente
-    command: /bin/bash -c "/opt/mssql/bin/sqlservr & sleep 20 && /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'portillo' -C -i /init.sql && wait"
+    command: >
+      /bin/bash -c "
+      /opt/mssql/bin/sqlservr &
+      echo 'Iniciando SQL Server...';
+      for i in {1..15}; do
+        sleep 5;
+        /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Portillo2026*' -C -i /init.sql && echo 'Script ejecutado con exito' && break;
+      done;
+      wait
+      "
