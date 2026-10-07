@@ -191,4 +191,31 @@ ALTER TABLE desglose_venta ADD CONSTRAINT chk_precio_unitario CHECK (precio_unit
 -- El monto de un pago debe ser mayor que cero
 ALTER TABLE pago ADD CONSTRAINT chk_monto_pago CHECK (monto_pago > 0);
 
+-- =================================================================
+-- VISTAS ANALÍTICAS
+-- =================================================================
+
+-- 1. Vista_Ventas_Ubicacion
+
+GO
+
+CREATE VIEW Vista_Ventas_Ubicacion AS
+SELECT 
+       t.nombre AS Tienda,
+       m.nombre AS Municipio,
+       d.nombre AS Departamento,
+       p.nombre AS Pais,
+       COUNT(v.id_venta) AS Cantidad_Ventas,
+       ISNULL(SUM(dv.subtotal), 0) AS Total_Facturado
+FROM venta v
+
+INNER JOIN tienda t ON tienda_id_tienda = t.id_tienda
+INNER JOIN tipo_teinda tt ON t.tipo_tienda_id_tipo_tienda = tt.id_tipo_tienda
+INNER JOIN municipio m ON tt.municipio_id_municipio = m.id_municipio
+INNER JOIN departamento d ON m.departamento_id_departamento = d.id_departamento
+INNER JOIN pais p ON d.pais_id_pais = p.id_pais
+INNER JOIN estado_venta ev ON v.estado_venta_id_estado_venta = ev.id_estado_venta
+LEFT JOIN desglose_venta dv ON v.id_venta = dv.venta_id_venta
+WHERE UPPER(ev.nombre) !=  'ANULADA'
+GROUP BY t.nombre, m.nombre, d.nombre, p.nombre;
 GO
