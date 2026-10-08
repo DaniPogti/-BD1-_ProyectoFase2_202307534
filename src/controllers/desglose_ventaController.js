@@ -45,9 +45,15 @@ exports.create = async (req, res) => {
         await request.query(query + values);
         res.status(201).json({ message: 'Creado exitosamente' });
     } catch (err) {
-        if (err.number === 50000 || (err.message && err.message.includes('Stock insuficiente'))) {
+        // validación para atrapar el mensaje del ROLLBACK del Trigger
+        if (err.number === 50000 || 
+            (err.message && err.message.includes('Stock insuficiente')) ||
+            (err.message && err.message.includes('transaction ended in the trigger'))) {
             return res.status(400).json({ error: 'Stock insuficiente' });
         }
+        
+        console.error("Error en BD:", err);
+        
         res.status(500).json({ error: err.message });
     }
 };
