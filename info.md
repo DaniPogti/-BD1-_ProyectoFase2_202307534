@@ -6,11 +6,12 @@
 * User: sa
 * Contraseña: Portillo2026*
 
-### ejecucion docker compose
+### ejecucion
 
 * docker-compose up -d
 * docker-compose down -v
 * npm run dev
+* node migrar_excel.js
 
 ### Vistas restricciones 
 

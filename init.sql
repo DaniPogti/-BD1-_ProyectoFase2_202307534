@@ -73,18 +73,18 @@ CREATE TABLE cliente (
 CREATE TABLE tipo_tienda (
     id_tipo_tienda         INT NOT NULL,
     nombre                 VARCHAR(100) NOT NULL,
-    municipio_id_municipio INT NOT NULL,
-    CONSTRAINT tipo_tienda_pk PRIMARY KEY ( id_tipo_tienda ),
-    CONSTRAINT tipo_tienda_municipio_fk FOREIGN KEY ( municipio_id_municipio ) REFERENCES municipio ( id_municipio )
-);
+    CONSTRAINT tipo_tienda_pk PRIMARY KEY ( id_tipo_tienda )
+    );
 
 CREATE TABLE tienda (
     id_tienda                  INT NOT NULL,
     nombre                     VARCHAR(100) NOT NULL,
     direccion                  VARCHAR(200) NOT NULL,
     telefono                   VARCHAR(20) NOT NULL,
+    municipio_id_municipio     INT NOT NULL,
     tipo_tienda_id_tipo_tienda INT NOT NULL,
     CONSTRAINT tienda_pk PRIMARY KEY ( id_tienda ),
+    CONSTRAINT tienda_municipio_fk FOREIGN KEY ( municipio_id_municipio ) REFERENCES municipio ( id_municipio ),
     CONSTRAINT tienda_tipo_tienda_fk FOREIGN KEY ( tipo_tienda_id_tipo_tienda ) REFERENCES tipo_tienda ( id_tipo_tienda )
 );
 
@@ -198,7 +198,6 @@ ALTER TABLE pago ADD CONSTRAINT chk_monto_pago CHECK (monto_pago > 0);
 -- 1. Vista_Ventas_Ubicacion
 
 GO
-
 CREATE VIEW Vista_Ventas_Ubicacion AS
 SELECT 
        t.nombre AS Tienda,
@@ -208,15 +207,13 @@ SELECT
        COUNT(v.id_venta) AS Cantidad_Ventas,
        ISNULL(SUM(dv.subtotal), 0) AS Total_Facturado
 FROM venta v
-
 INNER JOIN tienda t ON v.tienda_id_tienda = t.id_tienda
-INNER JOIN tipo_tienda tt ON t.tipo_tienda_id_tipo_tienda = tt.id_tipo_tienda
-INNER JOIN municipio m ON tt.municipio_id_municipio = m.id_municipio
+INNER JOIN municipio m ON t.municipio_id_municipio = m.id_municipio 
 INNER JOIN departamento d ON m.departamento_id_departamento = d.id_departamento
 INNER JOIN pais p ON d.pais_id_pais = p.id_pais
 INNER JOIN estado_venta ev ON v.estado_venta_id_estado_venta = ev.id_estado_venta
 LEFT JOIN desglose_venta dv ON v.id_venta = dv.venta_id_venta
-WHERE UPPER(ev.nombre) !=  'ANULADA'
+WHERE UPPER(ev.nombre) != 'ANULADA'
 GROUP BY t.nombre, m.nombre, d.nombre, p.nombre;
 GO
 
