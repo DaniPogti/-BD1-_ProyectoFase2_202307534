@@ -1,0 +1,238 @@
+{
+    "info": {
+        "name": "Pruebas BD1 Fase 2",
+        "description": "Pruebas de la API REST para el Proyecto Fase 2 de Bases de Datos 1",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "1. Escenario de Inventario (Fallo)",
+            "item": [
+                {
+                    "name": "Insertar Desglose (Stock Insuficiente)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:3000/api/desglose_ventas",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "3000",
+                            "path": [
+                                "api",
+                                "desglose_ventas"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"cantidad\": 1000,\n    \"precio_unitario\": 50.00,\n    \"subtotal\": 50000.00,\n    \"venta_id_venta\": 1,\n    \"producto_id_producto\": 1\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "2. Escenario de Inventario (\u00c9xito)",
+            "item": [
+                {
+                    "name": "Insertar Desglose (Stock V\u00e1lido)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:3000/api/desglose_ventas",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "3000",
+                            "path": [
+                                "api",
+                                "desglose_ventas"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"cantidad\": 1,\n    \"precio_unitario\": 50.00,\n    \"subtotal\": 50.00,\n    \"venta_id_venta\": 1,\n    \"producto_id_producto\": 1\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Verificar Inventario Reducido",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "http://localhost:3000/api/productos/1",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "3000",
+                            "path": [
+                                "api",
+                                "productos",
+                                "1"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "3. Escenario de Estado de Venta",
+            "item": [
+                {
+                    "name": "Abono Parcial 1",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:3000/api/pagos",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "3000",
+                            "path": [
+                                "api",
+                                "pagos"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_pago\": 1,\n    \"monto_pago\": 25.00,\n    \"venta_id_venta\": 1,\n    \"metodo_pago_id_metodo_pago\": 1\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Abono Parcial 2 (Completa)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "http://localhost:3000/api/pagos",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "3000",
+                            "path": [
+                                "api",
+                                "pagos"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_pago\": 2,\n    \"monto_pago\": 25.00,\n    \"venta_id_venta\": 1,\n    \"metodo_pago_id_metodo_pago\": 1\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Verificar Estado PAGADA",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "http://localhost:3000/api/ventas/1",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "3000",
+                            "path": [
+                                "api",
+                                "ventas",
+                                "1"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "4. Vistas Anal\u00edticas",
+            "item": [
+                {
+                    "name": "Vista Ventas Ubicacion",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://localhost:3000/api/reportes/ventas-ubicacion",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "3000",
+                            "path": [
+                                "api",
+                                "reportes",
+                                "ventas-ubicacion"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Vista Top Productos",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://localhost:3000/api/reportes/top-productos",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "3000",
+                            "path": [
+                                "api",
+                                "reportes",
+                                "top-productos"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Vista Saldos Pendientes",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "http://localhost:3000/api/reportes/saldos-pendientes",
+                            "protocol": "http",
+                            "host": [
+                                "localhost"
+                            ],
+                            "port": "3000",
+                            "path": [
+                                "api",
+                                "reportes",
+                                "saldos-pendientes"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -10,6 +10,7 @@
 
 * docker-compose up -d
 * docker-compose down -v
+* npm run dev
 
 ### Vistas restricciones 
 
@@ -33,3 +34,5 @@ a una venta, el disparador debe sumar todos los pagos de dicha venta. Si la suma
 alcanza o supera el monto total de la venta, el motor debe actualizar automáticamente
 el estado de la venta a "PAGADA".
 
+npm install express mssql cors dotenv && npm install --save-dev nodemon
+npm install mssql@10
