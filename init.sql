@@ -209,8 +209,8 @@ SELECT
        ISNULL(SUM(dv.subtotal), 0) AS Total_Facturado
 FROM venta v
 
-INNER JOIN tienda t ON tienda_id_tienda = t.id_tienda
-INNER JOIN tipo_teinda tt ON t.tipo_tienda_id_tipo_tienda = tt.id_tipo_tienda
+INNER JOIN tienda t ON v.tienda_id_tienda = t.id_tienda
+INNER JOIN tipo_tienda tt ON t.tipo_tienda_id_tipo_tienda = tt.id_tipo_tienda
 INNER JOIN municipio m ON tt.municipio_id_municipio = m.id_municipio
 INNER JOIN departamento d ON m.departamento_id_departamento = d.id_departamento
 INNER JOIN pais p ON d.pais_id_pais = p.id_pais
@@ -218,4 +218,113 @@ INNER JOIN estado_venta ev ON v.estado_venta_id_estado_venta = ev.id_estado_vent
 LEFT JOIN desglose_venta dv ON v.id_venta = dv.venta_id_venta
 WHERE UPPER(ev.nombre) !=  'ANULADA'
 GROUP BY t.nombre, m.nombre, d.nombre, p.nombre;
+GO
+
+-- 2. Vista_Top_Productos
+
+CREATE VIEW Vista_Top_Productos AS
+SELECT
+    prod.id_producto AS Codigo_Producto,
+    prod.nombre AS Nombre_Producto,
+    cat.nombre AS Categoria,
+    mar.nombre AS Marca,
+    ISNULL(SUM(dv.cantidad), 0) AS Unidades_Vendidas,
+    ISNULL(SUM(dv.subtotal), 0) AS Monto_Generado
+FROM desglose_venta dv
+INNER JOIN producto prod ON dv.producto_id_producto = prod.id_producto
+INNER JOIN categoria cat ON prod.categoria_id_categoria = cat.id_categoria
+INNER JOIN marca mar ON prod.marca_id_marca = mar.id_marca
+INNER JOIN venta v ON dv.venta_id_venta = v.id_venta
+INNER JOIN estado_venta ev ON v.estado_venta_id_estado_venta = ev.id_estado_venta
+WHERE UPPER(ev.nombre) != 'ANULADA' -- Upper es para evitar problemas con mayúsculas y minúsculas y != 'anulada' es para excluir ventas anuladas
+GROUP BY prod.id_producto, prod.nombre, cat.nombre, mar.nombre;
+GO
+
+-- 3. Vista_Saldos_Pendientes
+
+CREATE VIEW Vista_Saldos_Pendientes AS
+SELECT
+    v.id_venta,
+    (SELECT ISNULL(SUM(subtotal), 0) FROM desglose_venta WHERE venta_id_venta = v.id_venta) AS Total_Venta,
+    (SELECT ISNULL(SUM(monto_pago), 0) FROM pago WHERE venta_id_venta = v.id_venta) AS Total_Pagado,
+    ((SELECT ISNULL(SUM(subtotal), 0) FROM desglose_venta WHERE venta_id_venta = v.id_venta) - 
+    (SELECT ISNULL(SUM(monto_pago), 0) FROM pago WHERE venta_id_venta = v.id_venta)) AS Saldo_Pendiente
+FROM venta v
+INNER JOIN estado_venta ev ON v.estado_venta_id_estado_venta = ev.id_estado_venta
+WHERE UPPER(ev.nombre) = 'PENDIENTE' -- es para incluir solo ventas pendientes
+GO
+
+-- =================================================================
+-- TRIGGERS (Reglas de Negocio a nivel de Motor)
+-- =================================================================
+
+-- 1. Trigger de Protección de Inventario
+CREATE TRIGGER Insert_Detalle
+ON desglose_venta
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @producto_id INT, @venta_id INT, @cantidad_solicitada INT;
+    DECLARE @tienda_id INT, @existencia_actual INT;
+
+    -- Obtener datos del detalle recién insertado
+    SELECT @producto_id = producto_id_producto, @venta_id = venta_id_venta, @cantidad_solicitada = cantidad FROM inserted;
+
+    -- Encontrar a qué tienda pertenece esta venta
+    SELECT @tienda_id = tienda_id_tienda FROM venta WHERE id_venta = @venta_id;
+
+    -- Consultar la existencia actual en el catálogo para esa tienda
+    SELECT @existencia_actual = existencia_actual 
+    FROM catalogo_producto 
+    WHERE producto_id_producto = @producto_id AND tienda_id_tienda = @tienda_id;
+
+    -- Validar stock
+    IF @existencia_actual IS NULL OR @cantidad_solicitada > @existencia_actual
+    BEGIN
+        RAISERROR ('Stock insuficiente', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END
+    ELSE
+    BEGIN
+        -- Descontar automáticamente del inventario
+        UPDATE catalogo_producto
+        SET existencia_actual = existencia_actual - @cantidad_solicitada
+        WHERE producto_id_producto = @producto_id AND tienda_id_tienda = @tienda_id;
+    END
+END;
+GO
+
+-- 2. Trigger de Estado Automático de Venta
+CREATE TRIGGER Insert_Pago
+ON pago
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @venta_id INT;
+    DECLARE @total_venta DECIMAL(10,2), @total_pagado DECIMAL(10,2);
+    DECLARE @estado_pagada_id INT;
+
+    -- Obtener la venta a la que se le hizo el pago
+    SELECT @venta_id = venta_id_venta FROM inserted;
+
+    -- Buscar dinámicamente el ID del estado "PAGADA"
+    SELECT @estado_pagada_id = id_estado_venta FROM estado_venta WHERE UPPER(nombre) = 'PAGADA';
+
+    -- Calcular el total de la venta (suma de subtotales)
+    SELECT @total_venta = ISNULL(SUM(subtotal), 0) FROM desglose_venta WHERE venta_id_venta = @venta_id;
+
+    -- Calcular el total pagado hasta el momento
+    SELECT @total_pagado = ISNULL(SUM(monto_pago), 0) FROM pago WHERE venta_id_venta = @venta_id;
+
+    -- Validar si se alcanzó el monto total
+    IF @total_pagado >= @total_venta AND @total_venta > 0
+    BEGIN
+        UPDATE venta
+        SET estado_venta_id_estado_venta = @estado_pagada_id
+        WHERE id_venta = @venta_id;
+    END
+END;
 GO
