@@ -19,12 +19,12 @@
                             }
                         ],
                         "url": {
-                            "raw": "http://localhost:3000/api/desglose_ventas",
+                            "raw": "http://localhost:4000/api/desglose_ventas",
                             "protocol": "http",
                             "host": [
                                 "localhost"
                             ],
-                            "port": "3000",
+                            "port": "4000",
                             "path": [
                                 "api",
                                 "desglose_ventas"
@@ -52,12 +52,12 @@
                             }
                         ],
                         "url": {
-                            "raw": "http://localhost:3000/api/desglose_ventas",
+                            "raw": "http://localhost:4000/api/desglose_ventas",
                             "protocol": "http",
                             "host": [
                                 "localhost"
                             ],
-                            "port": "3000",
+                            "port": "4000",
                             "path": [
                                 "api",
                                 "desglose_ventas"
@@ -75,12 +75,12 @@
                         "method": "GET",
                         "header": [],
                         "url": {
-                            "raw": "http://localhost:3000/api/productos/1",
+                            "raw": "http://localhost:4000/api/productos/1",
                             "protocol": "http",
                             "host": [
                                 "localhost"
                             ],
-                            "port": "3000",
+                            "port": "4000",
                             "path": [
                                 "api",
                                 "productos",
@@ -105,12 +105,12 @@
                             }
                         ],
                         "url": {
-                            "raw": "http://localhost:3000/api/pagos",
+                            "raw": "http://localhost:4000/api/pagos",
                             "protocol": "http",
                             "host": [
                                 "localhost"
                             ],
-                            "port": "3000",
+                            "port": "4000",
                             "path": [
                                 "api",
                                 "pagos"
@@ -133,12 +133,12 @@
                             }
                         ],
                         "url": {
-                            "raw": "http://localhost:3000/api/pagos",
+                            "raw": "http://localhost:4000/api/pagos",
                             "protocol": "http",
                             "host": [
                                 "localhost"
                             ],
-                            "port": "3000",
+                            "port": "4000",
                             "path": [
                                 "api",
                                 "pagos"
@@ -156,12 +156,12 @@
                         "method": "GET",
                         "header": [],
                         "url": {
-                            "raw": "http://localhost:3000/api/ventas/1",
+                            "raw": "http://localhost:4000/api/ventas/1",
                             "protocol": "http",
                             "host": [
                                 "localhost"
                             ],
-                            "port": "3000",
+                            "port": "4000",
                             "path": [
                                 "api",
                                 "ventas",
@@ -180,12 +180,12 @@
                     "request": {
                         "method": "GET",
                         "url": {
-                            "raw": "http://localhost:3000/api/reportes/ventas-ubicacion",
+                            "raw": "http://localhost:4000/api/reportes/ventas-ubicacion",
                             "protocol": "http",
                             "host": [
                                 "localhost"
                             ],
-                            "port": "3000",
+                            "port": "4000",
                             "path": [
                                 "api",
                                 "reportes",
@@ -199,12 +199,12 @@
                     "request": {
                         "method": "GET",
                         "url": {
-                            "raw": "http://localhost:3000/api/reportes/top-productos",
+                            "raw": "http://localhost:4000/api/reportes/top-productos",
                             "protocol": "http",
                             "host": [
                                 "localhost"
                             ],
-                            "port": "3000",
+                            "port": "4000",
                             "path": [
                                 "api",
                                 "reportes",
@@ -218,12 +218,12 @@
                     "request": {
                         "method": "GET",
                         "url": {
-                            "raw": "http://localhost:3000/api/reportes/saldos-pendientes",
+                            "raw": "http://localhost:4000/api/reportes/saldos-pendientes",
                             "protocol": "http",
                             "host": [
                                 "localhost"
                             ],
-                            "port": "3000",
+                            "port": "4000",
                             "path": [
                                 "api",
                                 "reportes",

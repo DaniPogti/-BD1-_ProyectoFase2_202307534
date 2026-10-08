@@ -12,6 +12,7 @@
 * docker-compose down -v
 * npm run dev
 * node migrar_excel.js
+* node src/index.js
 
 ### Vistas restricciones 
 
