@@ -214,7 +214,8 @@ INNER JOIN pais p ON d.pais_id_pais = p.id_pais
 INNER JOIN estado_venta ev ON v.estado_venta_id_estado_venta = ev.id_estado_venta
 LEFT JOIN desglose_venta dv ON v.id_venta = dv.venta_id_venta
 WHERE UPPER(ev.nombre) != 'ANULADA'
-GROUP BY t.nombre, m.nombre, d.nombre, p.nombre;
+GROUP BY t.nombre, m.nombre, d.nombre, p.nombre
+ORDER BY Tienda DESC;
 GO
 
 -- 2. Vista_Top_Productos
@@ -234,7 +235,8 @@ INNER JOIN marca mar ON prod.marca_id_marca = mar.id_marca
 INNER JOIN venta v ON dv.venta_id_venta = v.id_venta
 INNER JOIN estado_venta ev ON v.estado_venta_id_estado_venta = ev.id_estado_venta
 WHERE UPPER(ev.nombre) != 'ANULADA' -- Upper es para evitar problemas con mayúsculas y minúsculas y != 'anulada' es para excluir ventas anuladas
-GROUP BY prod.id_producto, prod.nombre, cat.nombre, mar.nombre;
+GROUP BY prod.id_producto, prod.nombre, cat.nombre, mar.nombre
+ORDER BY Codigo_Producto DESC;
 GO
 
 -- 3. Vista_Saldos_Pendientes
@@ -248,7 +250,8 @@ SELECT
     (SELECT ISNULL(SUM(monto_pago), 0) FROM pago WHERE venta_id_venta = v.id_venta)) AS Saldo_Pendiente
 FROM venta v
 INNER JOIN estado_venta ev ON v.estado_venta_id_estado_venta = ev.id_estado_venta
-WHERE UPPER(ev.nombre) = 'PENDIENTE' -- es para incluir solo ventas pendientes
+WHERE UPPER(ev.nombre) = 'REGISTRADA' -- es para incluir solo ventas pendientes
+ORDER BY Total_Venta DESC;
 GO
 
 -- =================================================================
